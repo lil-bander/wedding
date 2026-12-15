@@ -431,3 +431,27 @@ footer h2 {
     .hotels-container { flex-direction: column; }
     .location-container { gap: 25px; }
 }
+
+#partySection {
+    margin-top: 20px;
+}
+#partySection > label, #partySection > select {
+    display: block;
+    width: 100%;
+}
+#partySection > label { margin-top: 0; }
+#partySection[hidden], #retryMenu[hidden] { display: none; }
+#partyMembers { display: grid; gap: 18px; margin-top: 18px; }
+.party-member {
+    min-width: 0;
+    border: 1px solid #d0c9bd;
+    background: #faf9f6;
+    border-radius: 6px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+}
+.party-member legend { font-weight: bold; font-family: Georgia, serif; padding: 0 6px; }
+.party-member label { margin-top: 8px; }
+.party-member select, .party-member input { width: 100%; }
+#menuStatus:not(:empty) { margin-top: 10px; }

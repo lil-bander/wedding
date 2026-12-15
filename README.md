@@ -10,6 +10,10 @@ The existing HTML/CSS website now sends RSVPs to a Node.js API backed by SQLite.
 4. Open http://localhost:3000/ and submit a sample RSVP.
 5. Visit http://localhost:3000/rsvpinfo and enter the admin username (default `admin`) and password. The dashboard shows responses, yes/no counts and total guests (including the responding guest).
 
+## Party size and meal choices
+
+Guests who accept select their party size (including themselves), then enter the name and entrée for each attendee. Guest 1 uses the responding person's name. Declines skip all party and meal fields. The menu is configured in `menu.json` and validated by the server: Chicken Cordon Blu and New York Strip. The dashboard counts meals by entrée and shows each guest's name and selection. Older RSVPs remain intact and are marked as missing meals rather than assigned a meal automatically.
+
 The local database is `data/rsvps.sqlite` by default. The dashboard and list API both require authentication. The public form saves only after successful validation. Declines always count as zero guests. Retry protection prevents repeat submissions with the same request ID within the current page session. The RSVP remains an open form: guests can submit again on another visit, and the dashboard does not enforce an invitation list, plus-one entitlement or one response per household. Review repeat or suspicious entries manually.
 
 ## Deployment

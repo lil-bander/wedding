@@ -9,3 +9,8 @@
 table { border-collapse: collapse; width: 100%; text-align: left; background: white; }
 th, td { padding: 12px; border-bottom: 1px solid #ddd; overflow-wrap: anywhere; max-width: 350px; vertical-align: top; }
 th { background: #e9e2d8; }
+.meal-summary { margin-top: 32px; }
+.meal-summary h2 { font-size: 25px; }
+.meal-summary .dashboard-cards { margin-top: 12px; }
+#missingMeals { margin-top: 12px; }
+td:nth-child(4), td:nth-child(5) { white-space: pre-wrap; }

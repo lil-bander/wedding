@@ -18,11 +18,16 @@
         <div class="card"><h3>Declined</h3><p id="notAttending">—</p></div>
         <div class="card"><h3>Total guests</h3><p id="totalGuests">—</p></div>
     </div>
+    <section class="meal-summary">
+        <h2>Meal totals</h2>
+        <div id="mealTotals" class="card-container dashboard-cards"></div>
+        <p id="missingMeals" role="status"></p>
+    </section>
     <button class="button" id="refresh">Refresh responses</button>
     <p id="status" role="status" aria-live="polite">Loading responses…</p>
     <div class="table-wrap">
         <table>
-            <thead><tr><th>Name</th><th>Attending</th><th>Guests</th><th>Message</th><th>Submitted</th></tr></thead>
+            <thead><tr><th>Party contact</th><th>Attending</th><th>Guests</th><th>Guest names &amp; meals</th><th>Message</th><th>Submitted</th></tr></thead>
             <tbody id="responses"></tbody>
         </table>
     </div>

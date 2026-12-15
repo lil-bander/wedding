@@ -6,6 +6,8 @@ const { createHash, timingSafeEqual } = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 
 const root = __dirname;
+const { meals } = require('./menu.json');
+const mealChoices = new Set(meals);
 const assetTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
 const publicFiles = new Map([
   ['/', 'main.html'], ['/main.html', 'main.html'], ['/styles.css', 'styles.css'],
@@ -23,9 +25,13 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
       guests INTEGER NOT NULL CHECK(guests BETWEEN 0 AND 10), message TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
     )`);
-  const insert = db.prepare('INSERT INTO rsvps (id, name, attending, guests, message) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING');
-  const get = db.prepare('SELECT name, attending, guests, message FROM rsvps WHERE id = ?');
-  const list = db.prepare('SELECT name, attending, guests, message, created_at FROM rsvps ORDER BY created_at DESC, id DESC');
+  // Keep earlier RSVP records; a null party indicates an RSVP predating meal collection.
+  if (!db.prepare('PRAGMA table_info(rsvps)').all().some(column => column.name === 'party')) {
+    db.exec('ALTER TABLE rsvps ADD COLUMN party TEXT');
+  }
+  const insert = db.prepare('INSERT INTO rsvps (id, name, attending, guests, message, party) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING');
+  const get = db.prepare('SELECT name, attending, guests, message, party FROM rsvps WHERE id = ?');
+  const list = db.prepare('SELECT name, attending, guests, message, party, created_at FROM rsvps ORDER BY created_at DESC, id DESC');
   const expires = new Map();
   const expected = createHash('sha256').update(username + ':' + password).digest();
   function authorized(req, res) {
@@ -65,7 +71,7 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
       req.on('data', chunk => {
         if (oversized) return;
         size += chunk.length;
-        if (size > 8192) {
+        if (size > 16384) {
           oversized = true;
           const err = new Error('Request too large.'); err.status = 413; reject(err);
         } else chunks.push(chunk);
@@ -86,13 +92,14 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
     res.setHeader('Content-Security-Policy', "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     try {
       const url = new URL(req.url, 'http://localhost');
+      if (req.method === 'GET' && url.pathname === '/api/menu') return json(res, 200, { meals });
       if (req.method === 'GET' && url.pathname === '/health') return json(res, 200, { ok: true });
       if (['/rsvpinfo', '/rsvpinfo/', '/rsvpinfo/index.html', '/rsvpinfo/dashboard.js', '/rsvpinfo/dashboard.css', '/api/rsvps'].includes(url.pathname)) {
         res.setHeader('Cache-Control', 'no-store');
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         if (!authorized(req, res)) return;
         if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed.' });
-        if (url.pathname === '/api/rsvps') return json(res, 200, { rsvps: list.all() });
+        if (url.pathname === '/api/rsvps') return json(res, 200, { meals, rsvps: list.all().map(row => ({ ...row, party: row.party === null ? null : JSON.parse(row.party) })) });
         return serve(res, url.pathname.endsWith('.js') ? 'rsvpinfo/dashboard.js' : url.pathname.endsWith('.css') ? 'rsvpinfo/dashboard.css' : 'rsvpinfo/index.html', true);
       }
       if (url.pathname === '/api/rsvp') {
@@ -110,14 +117,34 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
             (attending === 'yes' ? guests < 1 || guests > 10 : guests !== 0)) {
           return json(res, 400, { error: 'Check your name, attendance, guest count and message.' });
         }
-        const result = insert.run(id, name, attending, guests, message);
-        if (!result.changes) {
-          const existing = get.get(id);
-          if (existing.name !== name || existing.attending !== attending || existing.guests !== guests || existing.message !== message) {
+        if (!Array.isArray(body.party) || body.party.length !== guests) {
+          return json(res, 400, { error: 'Provide a name and meal choice for each attending guest.' });
+        }
+        const party = [];
+        for (const member of body.party) {
+          const guestName = typeof member?.name === 'string' ? member.name.trim() : '';
+          const meal = member?.meal;
+          if (!guestName || guestName.length > 120 || typeof meal !== 'string') {
+            return json(res, 400, { error: 'Provide a name and meal choice for each attending guest.' });
+          }
+          party.push({ name: guestName, meal });
+        }
+        if (attending === 'yes' && party[0].name !== name) {
+          return json(res, 400, { error: 'The first guest must match the name of the person responding.' });
+        }
+        const partyJSON = JSON.stringify(party);
+        const existing = get.get(id);
+        if (existing) {
+          if (existing.name !== name || existing.attending !== attending || existing.guests !== guests || existing.message !== message || existing.party !== partyJSON) {
             return json(res, 409, { error: 'This submission ID is already used.' });
           }
+          return json(res, 200, { ok: true });
         }
-        return json(res, result.changes ? 201 : 200, { ok: true });
+        if (party.some(member => !mealChoices.has(member.meal))) {
+          return json(res, 400, { error: 'Select an available meal for every attending guest.' });
+        }
+        insert.run(id, name, attending, guests, message, partyJSON);
+        return json(res, 201, { ok: true });
       }
       if (req.method === 'GET' && publicFiles.has(url.pathname)) return serve(res, publicFiles.get(url.pathname));
       return json(res, 404, { error: 'Not found.' });

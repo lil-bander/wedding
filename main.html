@@ -279,7 +279,7 @@
         <form id="rsvpForm">
 
             <label for="name">
-                Name
+                Your name (first guest if attending)
             </label>
 
             <input
@@ -313,19 +313,25 @@
             </select>
 
 
-            <label for="guests">
-                Number of Guests (including you)
-            </label>
-
-            <input
-                    type="number"
-                    id="guests"
-                    min="1"
-                    max="10"
-                    required
-                    value="1"
-            >
-
+            <div id="partySection" hidden>
+                <label for="guests">How many people are in your party (including you)?</label>
+                <select id="guests" required disabled>
+                    <option value="">Select party size</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                </select>
+                <p id="menuStatus" role="status" aria-live="polite"></p>
+                <button type="button" id="retryMenu" class="button" hidden>Retry loading menu</button>
+                <div id="partyMembers"></div>
+            </div>
 
             <label for="message">
                 Message
