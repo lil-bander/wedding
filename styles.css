@@ -124,7 +124,7 @@ a {
 
 }
 
-.hotel-info h3 h4 {
+.hotel-info h3, .hotel-info h4 {
     font-family: Georgia, serif;
 }
 
@@ -407,7 +407,7 @@ footer h2 {
         font-size: 45px;
     }
 
-    .story-container {
+    .location-container {
         flex-direction: column;
     }
 
@@ -424,4 +424,10 @@ footer h2 {
         gap: 10px;
     }
 
+}
+
+.button:disabled { opacity: 0.6; cursor: wait; }
+@media (max-width: 750px) {
+    .hotels-container { flex-direction: column; }
+    .location-container { gap: 25px; }
 }

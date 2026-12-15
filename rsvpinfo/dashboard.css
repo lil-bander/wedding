@@ -1,0 +1,11 @@
+.dashboard { padding-top: 50px; }
+.dashboard h1 { font: bold 42px Georgia, serif; margin-bottom: 12px; }
+.dashboard-cards { margin-top: 30px; flex-wrap: wrap; }
+.dashboard-cards .card { padding: 20px; min-width: 130px; }
+.dashboard-cards .card h3 { font-size: 18px; margin-bottom: 5px; }
+.dashboard-cards .card p { font: bold 30px Georgia, serif; }
+#status { margin: 18px 0; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; background: white; }
+th, td { padding: 12px; border-bottom: 1px solid #ddd; overflow-wrap: anywhere; max-width: 350px; vertical-align: top; }
+th { background: #e9e2d8; }

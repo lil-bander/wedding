@@ -17,7 +17,7 @@
 
         <ul class="nav-links">
             <li><a href="#home">Home</a></li>
-            <li><a href="#story">Our Story</a></li>
+            <li><a href="#location">Location</a></li>
             <li><a href="#details">Details</a></li>
             <li><a href="#schedule">Schedule</a></li>
             <li><a href="#registry">Registry</a></li>
@@ -275,6 +275,7 @@
             Please respond by May 1, 2027.
         </p>
 
+        <noscript><p>Please enable JavaScript to submit your RSVP.</p></noscript>
         <form id="rsvpForm">
 
             <label for="name">
@@ -284,6 +285,8 @@
             <input
                     type="text"
                     id="name"
+                    maxlength="120"
+                    autocomplete="name"
                     placeholder="First and Last Name"
                     required
             >
@@ -311,7 +314,7 @@
 
 
             <label for="guests">
-                Number of Guests
+                Number of Guests (including you)
             </label>
 
             <input
@@ -319,6 +322,7 @@
                     id="guests"
                     min="1"
                     max="10"
+                    required
                     value="1"
             >
 
@@ -329,6 +333,7 @@
 
             <textarea
                     id="message"
+                    maxlength="1000"
                     placeholder="Anything you'd like us to know?"
             ></textarea>
 
@@ -340,7 +345,7 @@
         </form>
 
 
-        <p id="confirmation"></p>
+        <p id="confirmation" role="status" aria-live="polite"></p>
 
     </section>
 
