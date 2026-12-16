@@ -326,6 +326,7 @@ a {
     text-align: left;
 
     border-bottom: 1px solid var(--tickle-me-pink);
+}
 
 .schedule-item span {
     font-weight: bold;
