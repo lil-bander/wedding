@@ -1,3 +1,12 @@
+:root {
+    --summer-yellow: #FFE17B;
+    --lemon-sorbet: #F8E6B4;
+    --tickle-me-pink: #FC89AC;
+    --page-background: #FFFCF4;
+    --ink: #333;
+    --surface: #fff;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -11,8 +20,8 @@ html {
 body {
     font-family: Arial, sans-serif;
 
-    background-color: #faf9f6;
-    color: #333;
+    background-color: var(--page-background);
+    color: var(--ink);
 
     line-height: 1.6;
 }
@@ -21,7 +30,7 @@ body {
 /* NAVIGATION */
 
 header {
-    background-color: white;
+    background-color: var(--surface);
 
     position: sticky;
     top: 0;
@@ -63,7 +72,7 @@ a {
 }
 
 .nav-links a {
-    color: #333;
+    color: var(--ink);
 
     text-decoration: none;
 }
@@ -84,7 +93,7 @@ a {
 
     text-align: center;
 
-    background-color: #e9e2d8;
+    background-color: var(--summer-yellow);
 }
 
 .hero-content h1 {
@@ -97,7 +106,7 @@ a {
 
 .hotel-card {
     flex: 1;
-    background-color: white;
+    background-color: var(--surface);
     text-align: left;
     line-height: 1.2;
     border-radius: 6px;
@@ -156,8 +165,8 @@ a {
 
     border: none;
 
-    background-color: #6e7c64;
-    color: white;
+    background-color: var(--tickle-me-pink);
+    color: var(--ink);
 
     text-decoration: none;
 
@@ -170,6 +179,11 @@ a {
 
 .button:hover {
     opacity: 0.85;
+}
+
+.button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
 }
 
 
@@ -202,7 +216,7 @@ a {
 .alternate {
     max-width: none;
 
-    background-color: #f0ece6;
+    background-color: var(--lemon-sorbet);
 }
 
 
@@ -242,7 +256,7 @@ a {
     align-items: center;
     justify-content: center;
 
-    background-color: #ddd4c8;
+    background-color: var(--lemon-sorbet);
 
     font-family: Georgia, serif;
 
@@ -270,7 +284,7 @@ a {
 }
 
 .card {
-    background-color: #f0ece6;
+    background-color: var(--lemon-sorbet);
 
     padding: 40px 25px;
 
@@ -383,9 +397,9 @@ footer {
 
     text-align: center;
 
-    background-color: #333;
+    background-color: var(--ink);
 
-    color: white;
+    color: var(--lemon-sorbet);
 }
 
 footer h2 {
@@ -444,8 +458,8 @@ footer h2 {
 #partyMembers { display: grid; gap: 18px; margin-top: 18px; }
 .party-member {
     min-width: 0;
-    border: 1px solid #d0c9bd;
-    background: #faf9f6;
+    border: 1px solid var(--summer-yellow);
+    background: var(--page-background);
     border-radius: 6px;
     padding: 16px;
     display: flex;
