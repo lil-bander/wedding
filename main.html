@@ -13,11 +13,11 @@
 
 <header>
     <nav>
-        <div class="logo">B & C</div>
+        <div class="logo">B<span style="color: #FC89ACFF;"> & </span>C</div>
 
         <ul class="nav-links">
             <li><a href="#home">Home</a></li>
-            <li><a href="#story">Our Story</a></li>
+            <li><a href="#location">Location</a></li>
             <li><a href="#details">Details</a></li>
             <li><a href="#schedule">Schedule</a></li>
             <li><a href="#registry">Registry</a></li>
@@ -35,7 +35,7 @@
         <div class="hero-content">
             <p class="small-heading">WE'RE GETTING MARRIED</p>
 
-            <h1>Brayden & Cate</h1>
+            <h1>Brayden<span style="color: #FC89ACFF;"> & </span>Cate</h1>
 
             <p class="wedding-date">
                 July 24, 2027
@@ -54,46 +54,99 @@
 
 
     <!-- OUR STORY -->
-    <section id="story" class="section">
+    <section id="location" class="section">
 
-        <h2>Our Story</h2>
+        <h2>Where at<span style="color: #FC89ACFF;">?</span></h2>
 
         <p class="section-intro">
             We are so excited to celebrate this next chapter of our lives
             with the people who mean the most to us.
         </p>
 
-        <div class="story-container">
+        <div class="location-container">
 
-            <div class="story-text">
+            <div class="location-text">
 
-                <h3>How We Met</h3>
+                <h3>The Ceremony at Glassy Mountain Chapel</h3>
 
                 <p>
-                    Put the story of how you met here. You could talk about
-                    your first date, how long you've been together, or anything
-                    else you'd like your guests to know.
+                    98 The Cliffs Pkwy, Landrum, SC 29356
                 </p>
 
-                <h3>The Proposal</h3>
+                <h3 style="padding-top: 50px;">The Reception at The Westin</h3>
 
                 <p>
-                    Put your engagement story here.
+                    120 S Main St, Greenville, SC 29601
                 </p>
 
             </div>
 
             <div class="photo-placeholder">
-                Couple Photo
+                <img src="images/LocationPhotoWedding.jpg" alt="Locations Photo">
             </div>
 
         </div>
 
     </section>
 
+    <section id="hotel-locations" class="section alternate">
+
+
+
+        <h2>Accommodations</h2>
+
+        <p class="section-intro">
+            We appreciate all of our family and friends traveling from out of town to celebrate with us. We have found a few
+            options for you to choose from that are within walking distance from our reception!
+        </p>
+
+        <div class="hotels-container">
+
+        <a href="https://www.expedia.com/Hotel-Search?mpd=USD&tpid=1&mpe=1791391008&mpn=329339875&mpm=24&mpp=1&locale=en_US&mpo=EC&chid=a9c81d48-ffa4-485c-81d7-0002180a4040&mpq=190.88&eapid=74314&currency=USD&rateplanid=412147450&mpb=98.93&mpa=743.86&MODtest=0&trv_reference=0edd1e27-31d0-3b02-a70d-1c0e6d51b364&trv_curr=USD&trv_dp=191&destination=Aloft+by+Marriott+Greenville+Downtown&regionId=1388&selected=11958914&startDate=2027-07-22&endDate=2027-07-26&adults=2&sort=RECOMMENDED&mctc=5&mdpcid=US.META.TRIVAGO.HOTELSCORESEARCH.HOTEL&mdpdtl=HTL.11958914.Greenville.los%3D4.losb%3D4.ttt%3D288.tttb%3D181.pg%3D20.defdate%3D0.guests%3D2.guestsb%3D2.cpa%3D0.vpc%3D0.device%3D-1.MOD%3D0" class="hotel-link">
+        <div id="hotel-container" class="hotel-card">
+
+            <img src="images/hotel1.jpg" alt="Hotel Accommodations">
+
+            <div class="hotel-info">
+            <h3>Aloft by Marriott</h3>
+            <h4>Greenville SC</h4>
+            <br>
+            <p>~$190/night</p>
+            </div>
+
+        </div>
+        </a>
+
+
+
+        <div class="hotel-card">
+            <img src="images/hotel2.jpeg" alt="Hotel Accommodations">
+
+            <div class="hotel-info">
+                <h3>Holiday Inn Express & Suites</h3>
+                <h4>Greenville SC</h4>
+                <br>
+                <p>~$180/night</p>
+            </div>
+        </div>
+
+        <div class="hotel-card">
+            <img src="images/hotel3.jpeg" alt="Hotel Accommodations">
+
+            <div class="hotel-info">
+                <h3>2-bed Airbnb</h3>
+                <h4>Greenville SC</h4>
+                <br>
+                <p>~$230/night</p>
+            </div>
+        </div>
+
+        </div>
+    </section>
+
 
     <!-- DETAILS -->
-    <section id="details" class="section alternate">
+    <section id="details" class="section">
 
         <h2>Wedding Details</h2>
 
@@ -147,7 +200,7 @@
 
 
     <!-- SCHEDULE -->
-    <section id="schedule" class="section">
+    <section id="schedule" class="section alternate">
 
         <h2>Schedule</h2>
 
@@ -184,7 +237,7 @@
 
 
     <!-- REGISTRY -->
-    <section id="registry" class="section alternate">
+    <section id="registry" class="section">
 
         <h2>Registry</h2>
 
@@ -210,7 +263,7 @@
 
 
     <!-- RSVP -->
-    <section id="rsvp" class="section">
+    <section id="rsvp" class="section alternate">
 
         <h2>RSVP</h2>
 
@@ -218,15 +271,18 @@
             Please respond by May 1, 2027.
         </p>
 
+        <noscript><p>Please enable JavaScript to submit your RSVP.</p></noscript>
         <form id="rsvpForm">
 
             <label for="name">
-                Name
+                Your name (first guest if attending)
             </label>
 
             <input
                     type="text"
                     id="name"
+                    maxlength="120"
+                    autocomplete="name"
                     placeholder="First and Last Name"
                     required
             >
@@ -253,18 +309,25 @@
             </select>
 
 
-            <label for="guests">
-                Number of Guests
-            </label>
-
-            <input
-                    type="number"
-                    id="guests"
-                    min="1"
-                    max="10"
-                    value="1"
-            >
-
+            <div id="partySection">
+                <label for="guests">How many people are in your party (including you)?</label>
+                <select id="guests" required disabled>
+                    <option value="">Select party size</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                </select>
+                <p id="menuStatus" role="status" aria-live="polite"></p>
+                <button type="button" id="retryMenu" class="button" >Retry loading menu</button>
+                <div id="partyMembers"></div>
+            </div>
 
             <label for="message">
                 Message
@@ -272,6 +335,7 @@
 
             <textarea
                     id="message"
+                    maxlength="1000"
                     placeholder="Anything you'd like us to know?"
             ></textarea>
 
@@ -283,7 +347,7 @@
         </form>
 
 
-        <p id="confirmation"></p>
+        <p id="confirmation" role="status" aria-live="polite"></p>
 
     </section>
 
@@ -292,9 +356,9 @@
 
 <footer>
 
-    <h2>Brayden & [Name]</h2>
+    <h2 style="color: #FC89ACFF;">Brayden & Cate</h2>
 
-    <p>
+    <p style="color: white;">
         We can't wait to celebrate with you.
     </p>
 

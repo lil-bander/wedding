@@ -1,1 +1,11 @@
+HEAD
 .idea/workspace.xml
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.idea/
