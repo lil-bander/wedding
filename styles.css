@@ -1,7 +1,7 @@
 :root {
     --summer-yellow: #FFE17B;
     --lemon-sorbet: #F8E6B4;
-    --tickle-me-pink: #FC89AC;
+    --tickle-me-pink: #eca9bc;
     --page-background: #FFFCF4;
     --ink: #333;
     --surface: #fff;
@@ -153,6 +153,11 @@ a {
     margin-bottom: 5px;
 }
 
+/* Accents */
+
+.accent {
+    color: var(--tickle-me-pink);
+}
 
 /* BUTTON */
 
@@ -165,7 +170,7 @@ a {
 
     border: none;
 
-    background-color: var(--summer-yellow);
+    background-color: var(--tickle-me-pink);
     color: var(--ink);
 
     text-decoration: none;
