@@ -12,7 +12,7 @@ const assetTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascrip
 const publicFiles = new Map([
   ['/', 'main.html'], ['/main.html', 'main.html'], ['/styles.css', 'styles.css'],
   ['/script.js', 'script.js'],
-  ...['LocationPhotoWedding.jpg', 'hotel1.jpg', 'hotel2.jpeg', 'hotel3.jpeg'].map(name => ['/images/' + name, 'images/' + name])
+  ...[['/images/B.png', 'images/B.png'], 'LocationPhotoWedding.jpg', 'hotel1.jpg', 'hotel2.jpeg', 'hotel3.jpeg'].map(name => ['/images/' + name, 'images/' + name])
 ]);
 
 function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 'rsvps.sqlite'), password = process.env.RSVP_ADMIN_PASSWORD, username = process.env.RSVP_ADMIN_USER || 'admin' } = {}) {
