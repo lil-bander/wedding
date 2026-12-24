@@ -8,7 +8,7 @@ const { DatabaseSync } = require('node:sqlite');
 const root = __dirname;
 const { meals } = require('./menu.json');
 const mealChoices = new Set(meals);
-const assetTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
+const assetTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' , '.png': 'image/png'};
 const publicFiles = new Map([
   ['/', 'main.html'], ['/main.html', 'main.html'], ['/styles.css', 'styles.css'],
   ['/script.js', 'script.js'],
