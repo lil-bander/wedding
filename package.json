@@ -4,9 +4,17 @@
   "private": true,
   "description": "Brayden and Cate's wedding website and RSVP service",
   "main": "server.js",
-  "engines": { "node": ">=24 <25" },
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3"
   }
 }
