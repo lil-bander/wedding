@@ -138,7 +138,31 @@ a {
 }
 
 .hotel-link {
-    flex: 1;
+    display: inline-block;
+
+    margin-top: 25px;
+
+    padding: 14px 30px;
+
+    border: none;
+
+    background-color: var(--tickle-me-pink);
+    color: var(--ink);
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    font-size: 16px;
+
+    border-radius: 6px;
+}
+
+.hotel-image {
+
+    width: 35%;
+
+    border-radius: 6px 6px 0 0;
 }
 
 .small-heading {
@@ -210,18 +234,31 @@ a {
     font-size: 42px;
 
     margin-bottom: 20px;
+
+    margin-top: 20px;
 }
 
 .section-intro {
     max-width: 80%;
 
-    margin: 0 auto 50px auto;
+    margin: 0 auto 25px auto;
+}
+
+.section-note {
+    margin: 20px auto 25px auto;
+
+    padding: 30px;
+    font-weight: bold;
 }
 
 .alternate {
     max-width: none;
 
     background-color: var(--lemon-sorbet);
+}
+
+.alternate h2 {
+    margin-bottom: 5px;
 }
 
 
@@ -275,6 +312,73 @@ a {
 
 
 /* DETAILS */
+
+.faq {
+    max-width: 800px;
+    margin: 60px auto;
+    padding: 0 20px;
+}
+
+.faq details {
+    margin-bottom: 12px;
+    border-top: 4px solid var(--tickle-me-pink);
+    background: var(--lemon-sorbet);
+    border-radius: 8px;
+}
+
+.faq summary {
+    padding: 16px 20px;
+    cursor: pointer;
+    font-weight: 600;
+    border-radius: 8px;
+    text-align: start;
+}
+
+.faq summary:hover,
+.faq summary:focus-visible {
+    transition: background-color 1s;
+    background: var(--tickle-me-pink);
+}
+
+.faq details p {
+    margin: 0;
+    padding: 20px 0 20px 16px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .faq details[open] > p {
+        animation: faq-appear 1s ease-out;
+    }
+
+    @keyframes faq-appear {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .faq details::details-content {
+        --slide-duration: 600ms;
+        interpolate-size: allow-keywords;
+        height: 0;
+        overflow: clip;
+        transition:
+                height var(--slide-duration) ease-in-out,
+                content-visibility var(--slide-duration) allow-discrete;
+    }
+
+    .faq details[open]::details-content {
+        height: auto;
+    }
+}
 
 .card-container {
     max-width: 1000px;
@@ -447,6 +551,10 @@ footer h2 {
         gap: 10px;
     }
 
+}
+
+#complimentary {
+    visibility: hidden;
 }
 
 .button:disabled { opacity: 0.6; cursor: wait; }
