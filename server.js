@@ -3,7 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash, timingSafeEqual } = require('node:crypto');
-const { DatabaseSync } = require('node:sqlite');
+const { openStorage } = require('./storage');
 
 const root = __dirname;
 const { meals } = require('./menu.json');
@@ -15,23 +15,16 @@ const publicFiles = new Map([
   ...['B.png', 'LocationPhotoWedding.jpg', 'hotel1.jpg', 'hotel2.jpeg', 'hotel3.jpeg'].map(name => ['/images/' + name, 'images/' + name])
 ]);
 
-function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 'rsvps.sqlite'), password = process.env.RSVP_ADMIN_PASSWORD, username = process.env.RSVP_ADMIN_USER || 'admin' } = {}) {
+async function createServer({
+  dbPath = process.env.DB_PATH || path.join(root, 'data', 'rsvps.sqlite'),
+  databaseUrl = process.env.DATABASE_URL,
+  requireCloudDatabase = process.env.RENDER === 'true' || process.env.REQUIRE_CLOUD_DATABASE === 'true',
+  password = process.env.RSVP_ADMIN_PASSWORD,
+  username = process.env.RSVP_ADMIN_USER || 'admin',
+  storage
+} = {}) {
   if (!password || password.length < 16) throw new Error('Set RSVP_ADMIN_PASSWORD to a strong password of at least 16 characters.');
-  fs.mkdirSync(path.dirname(dbPath), { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(dbPath);
-  db.exec(`PRAGMA journal_mode=WAL;
-    CREATE TABLE IF NOT EXISTS rsvps (
-      id TEXT PRIMARY KEY, name TEXT NOT NULL, attending TEXT NOT NULL CHECK(attending IN ('yes','no')),
-      guests INTEGER NOT NULL CHECK(guests BETWEEN 0 AND 10), message TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
-    )`);
-  // Keep earlier RSVP records; a null party indicates an RSVP predating meal collection.
-  if (!db.prepare('PRAGMA table_info(rsvps)').all().some(column => column.name === 'party')) {
-    db.exec('ALTER TABLE rsvps ADD COLUMN party TEXT');
-  }
-  const insert = db.prepare('INSERT INTO rsvps (id, name, attending, guests, message, party) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING');
-  const get = db.prepare('SELECT name, attending, guests, message, party FROM rsvps WHERE id = ?');
-  const list = db.prepare('SELECT name, attending, guests, message, party, created_at FROM rsvps ORDER BY created_at DESC, id DESC');
+  const db = storage || await openStorage({ dbPath, databaseUrl, requireCloudDatabase });
   const expires = new Map();
   const expected = createHash('sha256').update(username + ':' + password).digest();
   function authorized(req, res) {
@@ -99,7 +92,7 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         if (!authorized(req, res)) return;
         if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed.' });
-        if (url.pathname === '/api/rsvps') return json(res, 200, { meals, rsvps: list.all().map(row => ({ ...row, party: row.party === null ? null : JSON.parse(row.party) })) });
+        if (url.pathname === '/api/rsvps') return json(res, 200, { meals, rsvps: (await db.list()).map(row => ({ ...row, party: row.party === null ? null : JSON.parse(row.party) })) });
         return serve(res, url.pathname.endsWith('.js') ? 'rsvpinfo/dashboard.js' : url.pathname.endsWith('.css') ? 'rsvpinfo/dashboard.css' : 'rsvpinfo/index.html', true);
       }
       if (url.pathname === '/api/rsvp') {
@@ -133,7 +126,7 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
           return json(res, 400, { error: 'The first guest must match the name of the person responding.' });
         }
         const partyJSON = JSON.stringify(party);
-        const existing = get.get(id);
+        const existing = await db.get(id);
         if (existing) {
           if (existing.name !== name || existing.attending !== attending || existing.guests !== guests || existing.message !== message || existing.party !== partyJSON) {
             return json(res, 409, { error: 'This submission ID is already used.' });
@@ -143,8 +136,15 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
         if (party.some(member => !mealChoices.has(member.meal))) {
           return json(res, 400, { error: 'Select an available meal for every attending guest.' });
         }
-        insert.run(id, name, attending, guests, message, partyJSON);
-        return json(res, 201, { ok: true });
+        const created = await db.insert({ id, name, attending, guests, message, party: partyJSON });
+        if (!created) {
+          // A simultaneous request may have submitted this ID while the database was being queried.
+          const saved = await db.get(id);
+          if (!saved || saved.name !== name || saved.attending !== attending || saved.guests !== guests || saved.message !== message || saved.party !== partyJSON) {
+            return json(res, 409, { error: 'This submission ID is already used.' });
+          }
+        }
+        return json(res, created ? 201 : 200, { ok: true });
       }
       if (req.method === 'GET' && publicFiles.has(url.pathname)) return serve(res, publicFiles.get(url.pathname));
       return json(res, 404, { error: 'Not found.' });
@@ -157,9 +157,14 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
   return server;
 }
 if (require.main === module) {
-  const server = createServer();
-  const port = Number(process.env.PORT || 3000);
-  server.listen(port, '0.0.0.0', () => console.log('Wedding site listening on port ' + port));
-  for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => server.close(() => process.exit(0)));
+  createServer().then(server => {
+    const port = Number(process.env.PORT || 3000);
+    server.listen(port, '0.0.0.0', () => console.log('Wedding site listening on port ' + port + (process.env.DATABASE_URL ? ' (PostgreSQL)' : ' (SQLite)')));
+    for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => server.close(() => process.exit(0)));
+  }).catch(() => {
+    // A provider error can include the secret connection string, so do not log raw errors.
+    console.error('Could not start the wedding site. Check DATABASE_URL, database connectivity and RSVP_ADMIN_PASSWORD (at least 16 characters).');
+    process.exitCode = 1;
+  });
 }
 module.exports = { createServer };

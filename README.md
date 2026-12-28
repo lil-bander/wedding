@@ -1,12 +1,12 @@
 # Brayden & Cate — wedding website
 
-The existing HTML/CSS website now sends RSVPs to a Node.js API backed by SQLite. No external npm packages or separate database service are required. Use Node.js 24.
+The wedding website sends RSVPs to a Node.js 24 API. Local development uses SQLite by default. Production can use Neon PostgreSQL via the official Neon serverless driver, so Render can host the application on its free web service without a persistent disk.
 
 ## Local setup
 
 1. Copy `.env.example` to `.env`.
 2. Generate a unique admin password with `node -e "console.log(require('node:crypto').randomBytes(24).toString('base64url'))"` and set `RSVP_ADMIN_PASSWORD` in `.env`. Do not commit the file.
-3. Run `npm test`, then `npm start`.
+3. Run `npm ci`, `npm test`, then `npm start`.
 4. Open http://localhost:3000/ and submit a sample RSVP.
 5. Visit http://localhost:3000/rsvpinfo and enter the admin username (default `admin`) and password. The dashboard shows responses, yes/no counts and total guests (including the responding guest).
 
@@ -16,20 +16,33 @@ Guests who accept select their party size (including themselves), then enter the
 
 The local database is `data/rsvps.sqlite` by default. The dashboard and list API both require authentication. The public form saves only after successful validation. Declines always count as zero guests. Retry protection prevents repeat submissions with the same request ID within the current page session. The RSVP remains an open form: guests can submit again on another visit, and the dashboard does not enforce an invitation list, plus-one entitlement or one response per household. Review repeat or suspicious entries manually.
 
-## Deployment
+## Free deployment: Render + Neon
 
-Use a host that runs a continuously available Node.js 24 web service or the included Dockerfile. Static-only hosting will not run the API. A persistent disk or volume is required: an ephemeral container filesystem can lose all RSVPs on restart or redeployment.
+1. In [Neon Console](https://console.neon.tech/), create a Free PostgreSQL project named `wedding`. Select a region near your Render service (e.g. US East). Open Connect and copy the database connection string. It contains a secret password: never commit it, publish it or paste it in a chat.
+2. In [Render](https://dashboard.render.com/), create a **Web Service** from this GitHub repository. Select the branch containing this code (typically `master` after merging the pull request) and use the Node runtime, Free instance, build command `npm ci --omit=dev`, start command `npm start`, health check path `/health`.
+3. Add the following environment variables through the Render dashboard:
 
-- Build: no npm install required; if the host requires a build command, use `npm test`.
-- Start: `npm start`, or build/run the Dockerfile. Use the host-provided `PORT`.
-- Configure `RSVP_ADMIN_PASSWORD` as a host secret and optionally `RSVP_ADMIN_USER`.
-- Mount a persistent volume and set `DB_PATH` to an absolute filename in that volume (for Docker, mount at `/app/data` and ensure it is writable by the container's node user).
-- Run **one application instance** with its persistent disk; configure the host to use HTTPS and redirect HTTP. HTTP Basic authentication must only be used over HTTPS in production.
-- Health check: GET `/health`.
-- Do not expose SQLite files, backups or credentials publicly. The application only serves explicitly allowed public files.
-- Back up SQLite with its online backup mechanism or a consistent snapshot of the database and WAL; do not copy a live database file alone. Test restoring a backup. Remove test responses before sharing the link (use a fresh production database).
-- Verify a real submission, a decline, dashboard sign-in, unauthorized access denial, and a restart/redeploy that retains both RSVPs. Remove test entries before launch.
-- The public RSVP endpoint has a basic per-connection-IP submission limit. A reverse proxy can group guests under one IP; monitor rate limits and configure additional abuse protections at the host if needed. For invite-only lookup, implement invitation tokens before launch.
+   | Variable | Value |
+   | --- | --- |
+   | `NODE_VERSION` | `24.24.0` |
+   | `DATABASE_URL` | Neon connection string (secret) |
+   | `REQUIRE_CLOUD_DATABASE` | `true` |
+   | `RSVP_ADMIN_USER` | `admin` or your preferred username |
+   | `RSVP_ADMIN_PASSWORD` | Strong unique password, at least 16 characters (secret) |
+
+   Render supplies `PORT`. Do not add `DB_PATH` or mount a disk for this deployment. The database schema is created automatically on startup. The server refuses to start on Render without `DATABASE_URL` instead of silently saving data in ephemeral storage.
+4. Deploy and open the HTTPS URL. Test accepted and declined RSVPs, confirm the dashboard requires valid credentials at `/rsvpinfo`, and redeploy once to verify responses and meal counts persist. Remove only known test RSVPs from the production database before sending invitations.
+5. If you want a custom domain, add it in Render after the verification above.
+
+Render's free service can sleep and take time to wake. Neon has free-tier compute and storage limits: monitor usage and back up the data privately (e.g., via PostgreSQL's `pg_dump` utility or Neon's supported backup workflows). Do not expose the database credentials or backup publicly. HTTP Basic authentication must only be used over HTTPS in production.
+
+Local SQLite and Neon are separate databases; any test responses already collected locally are not copied automatically. Keep the existing local file intact. If it contains real guest RSVPs that need to be imported, migrate them separately before sending invitations.
+
+The public RSVP endpoint has a basic per-connection-IP submission limit. A reverse proxy can group guests under one IP; monitor rate limits and configure additional abuse protections at the host if needed. For invite-only lookup, implement invitation tokens before launch.
+
+### Alternative paid SQLite hosting
+
+If using SQLite on a non-Render host, mount a persistent volume and set `DB_PATH` to a filename inside the mount (e.g. `/app/data/rsvps.sqlite` for the included Dockerfile). Use one app instance, a consistent backup mechanism and HTTPS. Never use an ephemeral filesystem to store real RSVPs.
 
 ## Wedding content to verify before launch
 

@@ -8,7 +8,7 @@ const { createServer } = require('../server');
 const password = 'test-only-long-password';
 const auth = { Authorization: 'Basic ' + Buffer.from('admin:' + password).toString('base64') };
 async function start(dbPath) {
-  const server = createServer({ dbPath, password, username: 'admin' });
+  const server = await createServer({ dbPath, databaseUrl: '', requireCloudDatabase: false, password, username: 'admin' });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   return { server, url: 'http://127.0.0.1:' + server.address().port };
 }
@@ -63,8 +63,11 @@ test('RSVP service: validation, persistence, admin access and idempotency', asyn
     assert.deepEqual(rsvps.find(row => row.name === declined.name).party, []);
   } finally { await close(instance.server); rmSync(dir, { recursive: true, force: true }); }
 });
-test('admin password is mandatory', () => {
-  assert.throws(() => createServer({ password: 'short' }), /RSVP_ADMIN_PASSWORD/);
+test('admin password is mandatory', async () => {
+  await assert.rejects(createServer({ password: 'short' }), /RSVP_ADMIN_PASSWORD/);
+});
+test('cloud mode refuses to fall back to ephemeral SQLite', async () => {
+  await assert.rejects(createServer({ password, databaseUrl: '', requireCloudDatabase: true }), /DATABASE_URL is required/);
 });
 
 test('older database records survive meal collection upgrade', async () => {
