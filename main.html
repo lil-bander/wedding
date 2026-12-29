@@ -282,35 +282,26 @@
 
             </select>
 
-            <div id="transportation">
-                <label for="hasTransportation">Will you have access to a vehicle on our wedding day?</label>
-                <select id="hasTransportation" required>
-
-                <option value="yes">
-                    Yes we will have a ride.
-                </option>
-
-                <option value="no">
-                    No we will need a ride.
-                </option>
-
+            <div id="transportation" hidden>
+                <label for="hasTransportation">
+                    Will you have access to a vehicle on our wedding day?
+                </label>
+                <select id="hasTransportation" required disabled>
+                    <option value="">Select an option</option>
+                    <option value="yes">Yes, we will have a ride.</option>
+                    <option value="no">No, we will need a ride.</option>
                 </select>
             </div>
 
-
-            <div id="complimentaryService">
-                <label for="needsRide">Would you be interested in complimentary round-trip shuttle transportation between
-                The Westin Poinsett and The Cliffs at Glassy Chapel?</label>
-
+            <div id="complimentaryService" hidden>
+                <label for="needsRide">
+                    Would you be interested in complimentary round-trip shuttle
+                    transportation between The Westin Poinsett and The Cliffs at Glassy Chapel?
+                </label>
                 <select id="needsRide" required disabled>
-                    <option value="yes">
-                        Yes, please!
-                    </option>
-
-                    <option value="no">
-                        No, I will arrange transportation later.
-                    </option>
-
+                    <option value="">Select an option</option>
+                    <option value="yes">Yes, please!</option>
+                    <option value="no">No, I will arrange transportation later.</option>
                 </select>
             </div>
 
