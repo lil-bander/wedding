@@ -586,3 +586,9 @@ footer h2 {
 .party-member label { margin-top: 8px; }
 .party-member select, .party-member input { width: 100%; }
 #menuStatus:not(:empty) { margin-top: 10px; }
+
+#transportation:not([hidden]),
+#complimentaryService:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+}
