@@ -48,7 +48,27 @@ function makeGuest(index) {
     return fieldset;
 }
 
+const transportation = document.getElementById('transportation');
+const hasTransportation = document.getElementById('hasTransportation');
+const shuttle = document.getElementById('complimentaryService');
+const needsRide = document.getElementById('needsRide');
+
+function updateTransportation() {
+    const attending = attendance.value === 'yes';
+    transportation.hidden = !attending;
+    hasTransportation.disabled = !attending;
+    if (!attending) hasTransportation.value = '';
+
+    const askShuttle = attending && hasTransportation.value === 'no';
+    shuttle.hidden = !askShuttle;
+    needsRide.disabled = !askShuttle;
+    if (!askShuttle) needsRide.value = '';
+}
+
+hasTransportation.addEventListener('change', updateTransportation);
+
 function updateParty() {
+    updateTransportation();
     const attending = attendance.value === 'yes';
     partySection.hidden = !attending;
     guests.disabled = !attending;
@@ -94,6 +114,8 @@ form.addEventListener('submit', async event => {
     const payload = {
         name,
         attending: attendance.value,
+        hasTransportation: attending ? hasTransportation.value : null,
+        needsRide: attending && hasTransportation.value === 'no' ? needsRide.value : null,
         guests: attending ? Number(guests.value) : 0,
         message: document.getElementById('message').value.trim(),
         party

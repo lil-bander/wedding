@@ -33,7 +33,12 @@ test('RSVP service: validation, persistence, admin access and idempotency', asyn
     assert.equal((await fetch(url + '/api/rsvps', { headers: { Authorization: 'Basic ' + Buffer.from('admin:wrong').toString('base64') } })).status, 401);
     assert.equal((await fetch(url + '/data/rsvps.sqlite')).status, 404);
     assert.equal((await fetch(url + '/server.js')).status, 404);
+    attending.hasTransportation = 'no';
+    attending.needsRide = 'yes';
+    assert.equal((await submit(url, { ...attending, needsRide: null })).status, 400);
+    assert.equal((await submit(url, { ...attending, hasTransportation: 'yes' })).status, 400);
     assert.equal((await submit(url, attending)).status, 201);
+    assert.equal((await submit(url, { ...attending, needsRide: 'no' })).status, 409);
     assert.equal((await submit(url, attending)).status, 200);
     assert.equal((await submit(url, { ...attending, party: [{ name: 'Test Guest', meal: 'New York Strip' }, attending.party[1]] })).status, 409);
     assert.equal((await submit(url, declined)).status, 201);
@@ -59,6 +64,8 @@ test('RSVP service: validation, persistence, admin access and idempotency', asyn
     ({ rsvps } = await (await fetch(instance.url + '/api/rsvps', { headers: auth })).json());
     assert.equal(rsvps.length, 2);
     assert.equal(rsvps.reduce((total, row) => total + row.guests, 0), 2);
+    assert.equal(rsvps.find(row => row.name === attending.name).hasTransportation, 'no');
+    assert.equal(rsvps.find(row => row.name === attending.name).needsRide, 'yes');
     assert.deepEqual(rsvps.find(row => row.name === attending.name).party, attending.party);
     assert.deepEqual(rsvps.find(row => row.name === declined.name).party, []);
   } finally { await close(instance.server); rmSync(dir, { recursive: true, force: true }); }
@@ -78,6 +85,8 @@ test('older database records survive meal collection upgrade', async () => {
   try {
     const { rsvps } = await (await fetch(instance.url + '/api/rsvps', { headers: auth })).json();
     assert.equal(rsvps.length, 1);
+    assert.equal(rsvps[0].hasTransportation, null);
+    assert.equal(rsvps[0].needsRide, null);
     assert.equal(rsvps[0].party, null);
     assert.equal(rsvps[0].guests, 2);
   } finally { await close(instance.server); rmSync(dir, { recursive: true, force: true }); }
