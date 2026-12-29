@@ -29,9 +29,15 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
   if (!db.prepare('PRAGMA table_info(rsvps)').all().some(column => column.name === 'party')) {
     db.exec('ALTER TABLE rsvps ADD COLUMN party TEXT');
   }
-  const insert = db.prepare('INSERT INTO rsvps (id, name, attending, guests, message, party) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING');
-  const get = db.prepare('SELECT name, attending, guests, message, party FROM rsvps WHERE id = ?');
-  const list = db.prepare('SELECT name, attending, guests, message, party, created_at FROM rsvps ORDER BY created_at DESC, id DESC');
+  const columns = db.prepare('PRAGMA table_info(rsvps)').all();
+  for (const field of ['hasTransportation', 'needsRide']) {
+    if (!columns.some(column => column.name === field)) {
+      db.exec(`ALTER TABLE rsvps ADD COLUMN ${field} TEXT CHECK (${field} IN ('yes', 'no'))`);
+    }
+  }
+  const insert = db.prepare('INSERT INTO rsvps (id, name, attending, guests, message, party, hasTransportation, needsRide) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING');
+  const get = db.prepare('SELECT name, attending, guests, message, party, hasTransportation, needsRide FROM rsvps WHERE id = ?');
+  const list = db.prepare('SELECT name, attending, guests, message, party, hasTransportation, needsRide, created_at FROM rsvps ORDER BY created_at DESC, id DESC');
   const expires = new Map();
   const expected = createHash('sha256').update(username + ':' + password).digest();
   function authorized(req, res) {
@@ -120,6 +126,14 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
         if (!Array.isArray(body.party) || body.party.length !== guests) {
           return json(res, 400, { error: 'Provide a name and meal choice for each attending guest.' });
         }
+        const { hasTransportation = null, needsRide = null } = body;
+        // Older clients omit both fields; preserve those responses as uncollected.
+        if ('hasTransportation' in body || 'needsRide' in body) {
+          const yesOrNo = value => value === 'yes' || value === 'no';
+          const validVehicle = attending === 'yes' ? yesOrNo(hasTransportation) : hasTransportation === null;
+          const validShuttle = hasTransportation === 'no' ? yesOrNo(needsRide) : needsRide === null;
+          if (!validVehicle || !validShuttle) return json(res, 400, { error: 'Check your transportation and shuttle answers.' });
+        }
         const party = [];
         for (const member of body.party) {
           const guestName = typeof member?.name === 'string' ? member.name.trim() : '';
@@ -135,7 +149,8 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
         const partyJSON = JSON.stringify(party);
         const existing = get.get(id);
         if (existing) {
-          if (existing.name !== name || existing.attending !== attending || existing.guests !== guests || existing.message !== message || existing.party !== partyJSON) {
+          if (existing.name !== name || existing.attending !== attending || existing.guests !== guests || existing.message !== message || existing.party !== partyJSON ||
+              existing.hasTransportation !== hasTransportation || existing.needsRide !== needsRide) {
             return json(res, 409, { error: 'This submission ID is already used.' });
           }
           return json(res, 200, { ok: true });
@@ -143,7 +158,7 @@ function createServer({ dbPath = process.env.DB_PATH || path.join(root, 'data', 
         if (party.some(member => !mealChoices.has(member.meal))) {
           return json(res, 400, { error: 'Select an available meal for every attending guest.' });
         }
-        insert.run(id, name, attending, guests, message, partyJSON);
+        insert.run(id, name, attending, guests, message, partyJSON, hasTransportation, needsRide);
         return json(res, 201, { ok: true });
       }
       if (req.method === 'GET' && publicFiles.has(url.pathname)) return serve(res, publicFiles.get(url.pathname));

@@ -1,5 +1,12 @@
 const status = document.getElementById('status');
 const refresh = document.getElementById('refresh');
+function transportationAnswer(row) {
+    if (row.attending === 'no') return '—';
+    if (row.hasTransportation === null) return 'Not collected';
+    if (row.hasTransportation === 'yes') return 'Has a ride';
+    return row.needsRide === 'yes' ? 'Needs a ride · Interested in shuttle' : 'Needs a ride · Declined shuttle';
+}
+
 async function loadResponses() {
     refresh.disabled = true;
     status.textContent = 'Loading responses…';
@@ -37,7 +44,7 @@ async function loadResponses() {
         for (const row of rsvps) {
             const tr = document.createElement('tr');
             const partyText = row.attending === 'no' ? '—' : row.party ? row.party.map(guest => guest.name + ' — ' + guest.meal).join('\n') : 'Not collected';
-            for (const value of [row.name, row.attending === 'yes' ? 'Yes' : 'No', row.guests, partyText, row.message, new Date(row.created_at).toLocaleString()]) {
+            for (const value of [row.name, row.attending === 'yes' ? 'Yes' : 'No', row.guests, partyText, transportationAnswer(row), row.message, new Date(row.created_at).toLocaleString()]) {
                 const td = document.createElement('td');
                 td.textContent = value;
                 tr.append(td);
